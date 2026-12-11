@@ -1,0 +1,8 @@
+# Maven build output
+target/
+
+# Editor directories and files
+.vscode/*
+.idea
+*.iml
+.DS_Store
