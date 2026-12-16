@@ -1,7 +1,5 @@
 package cz.applifting.weatherapi;
 
-import static cz.applifting.weatherapi.Constants.*;
-
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -38,7 +36,7 @@ public class WeatherController {
 
     static {
         try {
-            db = DriverManager.getConnection("jdbc:sqlite:" + DB_PATH);
+            db = DriverManager.getConnection("jdbc:sqlite:" + Constants.DB_PATH);
             db.createStatement().execute("CREATE TABLE IF NOT EXISTS cities (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, created TEXT)");
             db.createStatement().execute("CREATE TABLE IF NOT EXISTS searches (id INTEGER PRIMARY KEY AUTOINCREMENT, city TEXT, searched_at TEXT)");
             if (db.createStatement().executeQuery("SELECT COUNT(*) FROM cities").getInt(1) == 0) {
@@ -69,7 +67,7 @@ public class WeatherController {
             return cache.get(city);
         }
 
-        String url = OPEN_WEATHER_URL + "?q=" + city + "&appid=" + OPEN_WEATHER_API_KEY;
+        String url = Constants.OPEN_WEATHER_URL + "?q=" + city + "&appid=" + Constants.OPEN_WEATHER_API_KEY;
         System.out.println("calling " + url);
         Map<String, Object> data;
         try {
@@ -125,7 +123,7 @@ public class WeatherController {
 
     @GetMapping("/health")
     public Map<String, Object> health() throws Exception {
-        String url = OPEN_WEATHER_URL + "?q=Prague,CZ&appid=" + OPEN_WEATHER_API_KEY;
+        String url = Constants.OPEN_WEATHER_URL + "?q=Prague,CZ&appid=" + Constants.OPEN_WEATHER_API_KEY;
         HttpResponse<String> res = http.send(HttpRequest.newBuilder(URI.create(url)).build(), HttpResponse.BodyHandlers.ofString());
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("status", "ok");
@@ -167,7 +165,7 @@ public class WeatherController {
 
     @DeleteMapping("/cities/{id}")
     public Map<String, Object> deleteCity(@PathVariable String id, @RequestParam(defaultValue = "") String token) throws Exception {
-        if (!token.equals(ADMIN_TOKEN)) {
+        if (!token.equals(Constants.ADMIN_TOKEN)) {
             return Map.of("error", "unauthorized");
         }
         db.createStatement().execute("DELETE FROM cities WHERE id = " + id);
